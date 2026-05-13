@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>AI Chatbot</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&display=swap" rel="stylesheet">
+
+    <style>
+        body {
+            margin: 0;
+            font-family: 'Orbitron', sans-serif;
+            background: black;
+            color: white;
+        }
+
+        .container {
+            text-align: center;
+            padding-top: 50px;
+        }
+
+        h1 {
+            font-size: 40px;
+            color: cyan;
+        }
+
+        #chatbox {
+            width: 400px;
+            height: 400px;
+            margin: auto;
+            overflow-y: auto;
+            border: 1px solid cyan;
+            padding: 10px;
+            border-radius: 10px;
+        }
+
+        .msg {
+            margin: 10px;
+            padding: 10px;
+            border-radius: 10px;
+        }
+
+        .user {
+            background: purple;
+            text-align: right;
+        }
+
+        .bot {
+            background: cyan;
+            color: black;
+            text-align: left;
+        }
+
+        input {
+            padding: 10px;
+            width: 300px;
+            margin-top: 10px;
+        }
+
+        button {
+            padding: 10px;
+            background: cyan;
+            border: none;
+            cursor: pointer;
+        }
+
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+    <h1>🤖 AI Chatbot</h1>
+
+    <div id="chatbox"></div>
+
+    <input type="text" id="input" placeholder="Type a message...">
+    <button onclick="sendMessage()">Send</button>
+
+    <br><br>
+    <a href="/">⬅ Back</a>
+</div>
+
+<script>
+async function sendMessage() {
+    let input = document.getElementById("input");
+    let message = input.value;
+
+    if (!message) return;
+
+    let chatbox = document.getElementById("chatbox");
+
+    // User message
+    chatbox.innerHTML += `<div class="msg user">${message}</div>`;
+
+    let response = await fetch("/get_response", {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({message: message})
+    });
+
+    let data = await response.json();
+
+    // Bot reply
+    chatbox.innerHTML += `<div class="msg bot">${data.reply}</div>`;
+
+    input.value = "";
+    chatbox.scrollTop = chatbox.scrollHeight;
+}
+</script>
+
+</body>
+</html>

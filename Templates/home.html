@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>AI Hub</title>
+
+    <!-- Futuristic Font -->
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&display=swap" rel="stylesheet">
+
+    <!-- Particles Library -->
+    <script src="https://cdn.jsdelivr.net/npm/tsparticles@2/tsparticles.bundle.min.js"></script>
+
+    <style>
+        body {
+            margin: 0;
+            font-family: 'Orbitron', sans-serif;
+            background: black;
+            color: white;
+            overflow: hidden;
+        }
+
+        /* 🌌 Particle Background */
+        #particles {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+        }
+
+        /* ✨ Glow Layer */
+        .glow {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle at center, rgba(0,255,255,0.15), transparent 60%),
+                        radial-gradient(circle at center, rgba(138,43,226,0.15), transparent 60%);
+            z-index: 1;
+        }
+
+        /* ⚡ Energy Line */
+        .energy-line {
+            position: absolute;
+            top: 50%;
+            width: 100%;
+            height: 4px;
+            background: linear-gradient(90deg, cyan, purple);
+            box-shadow: 0 0 20px cyan, 0 0 40px purple;
+            animation: pulse 2s infinite;
+            z-index: 2;
+        }
+
+        @keyframes pulse {
+            0% { opacity: 0.5; }
+            50% { opacity: 1; }
+            100% { opacity: 0.5; }
+        }
+
+        /* 🔮 Energy Core */
+        .energy-core {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 120px;
+            height: 120px;
+            transform: translate(-50%, -50%);
+            border-radius: 50%;
+            background: radial-gradient(circle, cyan, purple);
+            box-shadow: 0 0 40px cyan, 0 0 80px purple;
+            animation: pulseCore 2s infinite;
+            z-index: 2;
+        }
+
+        @keyframes pulseCore {
+            0% { transform: translate(-50%, -50%) scale(1); }
+            50% { transform: translate(-50%, -50%) scale(1.2); }
+            100% { transform: translate(-50%, -50%) scale(1); }
+        }
+
+        /* 📦 Main Container */
+        .container {
+            position: relative;
+            z-index: 3;
+            text-align: center;
+            top: 10%;
+        }
+
+        /* 🔥 Animated Title */
+        h1 {
+            font-size: 65px;
+            background: linear-gradient(90deg, #00ffff, #8a2be2, #00ffff);
+            background-size: 300%;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: glowText 4s linear infinite;
+        }
+
+        @keyframes glowText {
+            0% { background-position: 0%; }
+            100% { background-position: 300%; }
+        }
+
+        p {
+            color: #aaa;
+            margin-bottom: 50px;
+        }
+
+        /* 🧩 Card Grid */
+        .grid {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            flex-wrap: wrap;
+        }
+
+        /* 💎 Cards */
+        .card {
+            padding: 30px;
+            width: 220px;
+            border-radius: 20px;
+            background: rgba(255,255,255,0.05);
+            border: 1px solid rgba(0,255,255,0.4);
+            backdrop-filter: blur(12px);
+            transition: 0.4s;
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* ⚡ Hover Shine Effect */
+        .card::before {
+            content: "";
+            position: absolute;
+            width: 200%;
+            height: 200%;
+            background: linear-gradient(120deg, transparent, cyan, transparent);
+            transform: rotate(25deg);
+            top: -100%;
+            left: -100%;
+            transition: 0.5s;
+        }
+
+        .card:hover::before {
+            top: 0;
+            left: 0;
+        }
+
+        .card:hover {
+            transform: translateY(-12px) scale(1.08);
+            box-shadow: 0 0 30px cyan, 0 0 60px purple;
+        }
+
+        .icon {
+            font-size: 45px;
+        }
+
+        .text {
+            margin-top: 10px;
+        }
+
+        a {
+            text-decoration: none;
+            color: white;
+        }
+
+    </style>
+</head>
+
+<body>
+
+<div id="particles"></div>
+<div class="glow"></div>
+<div class="energy-line"></div>
+<div class="energy-core"></div>
+
+<div class="container">
+    <h1>AI HUB ⚡</h1>
+    <p>Electric Intelligence. Seamless Synchronization.</p>
+
+    <div class="grid">
+
+        <a href="/movies">
+            <div class="card">
+                <div class="icon">🎬</div>
+                <div class="text">Movie Recommender</div>
+            </div>
+        </a>
+
+        <a href="/chatbot">
+            <div class="card">
+            <div class="icon">🤖</div>
+            <div class="text">Chatbot</div>
+            </div>
+        </a>
+
+        <div class="card">
+            <div class="icon">📰</div>
+            <div class="text">Fake News</div>
+        </div>
+
+        <div class="card">
+            <div class="icon">🎵</div>
+            <div class="text">Music AI</div>
+        </div>
+        <div class="grid">
+            <a href="/flashnews">
+                <div class="card">
+                    <div class="icon">⚡</div>
+                    <div class="text">Flash News</div>
+                </div>
+            </a>
+        </div>
+
+    </div>
+</div>
+
+<script>
+tsParticles.load("particles", {
+    particles: {
+        number: { value: 120 },
+        color: { value: ["#00ffff", "#8a2be2"] },
+        links: {
+            enable: true,
+            color: "#00ffff",
+            distance: 100,
+            opacity: 0.6
+        },
+        move: {
+            enable: true,
+            speed: 2.5
+        },
+        size: {
+            value: { min: 2, max: 4 }
+        }
+    }
+});
+</script>
+
+</body>
+</html>

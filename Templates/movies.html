@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Movie Recommender</title>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/tsparticles@2/tsparticles.bundle.min.js"></script>
+
+    <style>
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            font-family: 'Orbitron', sans-serif;
+            background: black;
+            color: white;
+            overflow-x: hidden;
+        }
+
+        #particles { position: fixed; width: 100%; height: 100%; z-index: 0; }
+
+        .glow {
+            position: fixed; width: 100%; height: 100%;
+            background: radial-gradient(circle at center, rgba(0,255,255,0.12), transparent 60%),
+                        radial-gradient(circle at center, rgba(138,43,226,0.12), transparent 60%);
+            z-index: 1;
+        }
+
+        .container { position: relative; z-index: 2; text-align: center; padding: 70px 20px 60px; }
+
+        h1 {
+            font-size: 48px;
+            background: linear-gradient(90deg, #00ffff, #8a2be2, #00ffff);
+            background-size: 300%;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: glowText 4s linear infinite;
+        }
+
+        @keyframes glowText {
+            0% { background-position: 0%; }
+            100% { background-position: 300%; }
+        }
+
+        .search-wrap { position: relative; display: inline-block; margin-top: 20px; }
+
+        input[type="text"] {
+            padding: 14px 20px; width: 320px; border-radius: 12px;
+            border: 1px solid cyan; background: rgba(255,255,255,0.05);
+            color: white; outline: none; font-size: 15px;
+            font-family: 'Orbitron', sans-serif;
+        }
+
+        input[type="text"]:focus { box-shadow: 0 0 12px cyan; }
+
+        button[type="submit"] {
+            padding: 14px 24px; border: none; border-radius: 12px; margin-left: 10px;
+            background: linear-gradient(90deg, cyan, purple);
+            color: white; cursor: pointer; font-family: 'Orbitron', sans-serif;
+            font-size: 14px; transition: 0.3s;
+        }
+
+        button[type="submit"]:hover {
+            box-shadow: 0 0 20px cyan, 0 0 40px purple;
+            transform: scale(1.05);
+        }
+
+        #suggestions {
+            position: absolute; top: 100%; left: 0; width: 320px;
+            background: rgba(0,0,0,0.95); border: 1px solid cyan;
+            border-radius: 10px; z-index: 100; text-align: left;
+        }
+
+        .suggestion-item { padding: 10px 15px; cursor: pointer; font-size: 13px; border-bottom: 1px solid rgba(0,255,255,0.1); }
+        .suggestion-item:hover { background: cyan; color: black; }
+
+        .section-title { margin-top: 50px; margin-bottom: 20px; font-size: 20px; color: cyan; letter-spacing: 2px; }
+
+        .results { display: flex; justify-content: center; gap: 20px; flex-wrap: wrap; margin-top: 10px; }
+
+        .movie-card {
+            width: 190px; border-radius: 16px;
+            background: rgba(255,255,255,0.05);
+            border: 1px solid rgba(0,255,255,0.3);
+            backdrop-filter: blur(10px); transition: 0.3s;
+            overflow: hidden; text-align: left;
+        }
+
+        .movie-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 0 20px cyan, 0 0 40px purple;
+        }
+
+        .movie-card img { width: 100%; height: 270px; object-fit: cover; display: block; }
+
+        .no-poster {
+            width: 100%; height: 270px;
+            background: rgba(0,255,255,0.05);
+            display: flex; align-items: center; justify-content: center; font-size: 40px;
+        }
+
+        .card-info { padding: 12px; }
+        .card-title { font-size: 12px; font-weight: bold; color: white; margin-bottom: 6px; line-height: 1.3; }
+        .card-meta { font-size: 11px; color: #aaa; margin-bottom: 5px; }
+        .card-rating { font-size: 12px; color: cyan; }
+        .card-plot {
+            font-size: 10px; color: #888; margin-top: 6px; line-height: 1.4;
+            display: -webkit-box; -webkit-line-clamp: 3;
+            -webkit-box-orient: vertical; overflow: hidden;
+        }
+
+        .similar-list { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; margin-top: 10px; }
+
+        .similar-pill {
+            padding: 8px 16px; border-radius: 30px;
+            border: 1px solid rgba(138,43,226,0.6);
+            background: rgba(138,43,226,0.1);
+            font-size: 11px; color: #ccc; cursor: pointer;
+            transition: 0.2s; font-family: 'Orbitron', sans-serif;
+        }
+
+        .similar-pill:hover { background: rgba(138,43,226,0.4); color: white; box-shadow: 0 0 10px purple; }
+
+        .no-results { margin-top: 40px; color: #666; font-size: 14px; }
+
+        .back-link { display: inline-block; margin-top: 50px; color: cyan; text-decoration: none; font-size: 13px; }
+        .back-link:hover { text-shadow: 0 0 10px cyan; }
+    </style>
+</head>
+
+<body>
+<div id="particles"></div>
+<div class="glow"></div>
+
+<div class="container">
+    <h1>🎬 Movie Recommender</h1>
+
+    <form method="POST">
+        <div class="search-wrap">
+            <input type="text" id="movieInput" name="movie"
+                   placeholder="Search a movie..." autocomplete="off" value="{{ query }}">
+            <div id="suggestions"></div>
+        </div>
+        <button type="submit">Search</button>
+    </form>
+
+    {% if results %}
+        <div class="section-title">🔍 Results for "{{ query }}"</div>
+        <div class="results">
+            {% for movie in results %}
+            <div class="movie-card">
+                {% if movie.poster and movie.poster != 'N/A' %}
+                    <img src="{{ movie.poster }}" alt="{{ movie.title }}">
+                {% else %}
+                    <div class="no-poster">🎬</div>
+                {% endif %}
+                <div class="card-info">
+                    <div class="card-title">{{ movie.title }}</div>
+                    <div class="card-meta">{{ movie.year }} &bull; {{ movie.genre }}</div>
+                    <div class="card-rating">⭐ {{ movie.rating }}</div>
+                    <div class="card-plot">{{ movie.plot }}</div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+
+        {% if similar %}
+        <div class="section-title">🎯 You Might Also Like</div>
+        <div class="similar-list">
+            {% for title in similar %}
+            <form method="POST" style="display:inline">
+                <input type="hidden" name="movie" value="{{ title }}">
+                <button type="submit" class="similar-pill">{{ title }}</button>
+            </form>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+    {% elif query %}
+        <div class="no-results">No results found for "{{ query }}". Try a different title.</div>
+    {% endif %}
+
+    <a class="back-link" href="/">⬅ Back to Home</a>
+</div>
+
+<script>
+tsParticles.load("particles", {
+    particles: {
+        number: { value: 80 },
+        color: { value: ["#00ffff", "#8a2be2"] },
+        links: { enable: true, color: "#00ffff", distance: 120, opacity: 0.4 },
+        move: { enable: true, speed: 1.8 },
+        size: { value: { min: 1, max: 3 } }
+    }
+});
+
+const input = document.getElementById("movieInput");
+const suggestionsBox = document.getElementById("suggestions");
+
+input.addEventListener("keyup", async () => {
+    const query = input.value.trim();
+    if (query.length < 2) { suggestionsBox.innerHTML = ""; return; }
+
+    const res = await fetch(`/suggest?q=${encodeURIComponent(query)}`);
+    const data = await res.json();
+
+    suggestionsBox.innerHTML = "";
+    data.forEach(title => {
+        const div = document.createElement("div");
+        div.classList.add("suggestion-item");
+        div.innerText = title;
+        div.onclick = () => { input.value = title; suggestionsBox.innerHTML = ""; };
+        suggestionsBox.appendChild(div);
+    });
+});
+
+document.addEventListener("click", (e) => {
+    if (!e.target.closest(".search-wrap")) suggestionsBox.innerHTML = "";
+});
+</script>
+
+</body>
+</html>
